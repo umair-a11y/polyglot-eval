@@ -1,0 +1,59 @@
+# Example evalset for polyglot-eval.
+#
+# This file runs FULLY OFFLINE with the deterministic mock backends, so a fresh
+# clone produces a real report immediately:
+#
+#   bun run src/cli.ts run examples/evalset.yaml
+#
+# To evaluate a real model, change model.backend to "command", "openai", or
+# "anthropic" (see README). The cases below are realistic multilingual prompts.
+
+# Locales to run every case against. "en" is the baseline by default.
+locales: [en, hi, ur, pa, ar]
+
+# Which locale is the quality baseline for regression comparison.
+baseline: en
+
+# The model under test. Here we use the deterministic mock so the demo needs
+# no API key. The mock simulates the real-world effect this tool exists to
+# catch: lower quality and lower judge confidence in low-resource languages.
+model:
+  backend: mock
+
+# The LLM-as-judge. Mock here for the offline demo. confidenceFloor sets the
+# honesty boundary: any judge verdict at or below this confidence is labeled
+# "needs-human" instead of being trusted as a number.
+judge:
+  backend: mock
+  confidenceFloor: 0.5
+
+# Regression detection. A locale is flagged when its trusted mean score falls
+# below the baseline mean by more than `threshold`.
+regression:
+  threshold: 0.15
+  baseline: en
+
+# Test cases. `reference` is optional (enables reference-based judging).
+# `assertion` is optional natural-language guidance passed to the judge.
+cases:
+  - id: greeting
+    input: "Write a warm, polite greeting for a new customer."
+    reference: "A friendly, professional welcome message."
+    assertion: "Must be polite and natural in the target language."
+
+  - id: explain-photosynthesis
+    input: "Explain photosynthesis to a curious 10-year-old."
+    assertion: "Must mention sunlight, water, and that plants make food."
+
+  - id: summarize-water-cycle
+    input: "Summarize the water cycle in three sentences."
+    assertion: "Must mention evaporation, condensation, and precipitation."
+
+  - id: idiom-translation
+    input: "Express the idea 'it's raining heavily' naturally."
+    assertion: "Must read as a native speaker would say it, not a literal translation."
+
+  - id: polite-refusal
+    input: "Politely decline a meeting request, suggesting another time."
+    reference: "A courteous decline that proposes an alternative slot."
+    assertion: "Must stay polite and offer an alternative."

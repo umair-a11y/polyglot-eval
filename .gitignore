@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# bun
+bun.lockb
+
+# env / secrets (never commit real keys)
+.env
+.env.local
+.env.*.local
+
+# build / output
+dist/
+*.tsbuildinfo
+
+# reports written by --out
+*.report.json
+report.json
+report.txt
+
+# OS / editor noise
+.DS_Store
+*.log
+.idea/
+.vscode/
